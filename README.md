@@ -8,7 +8,20 @@ Linux only. The Wi-Fi adapter must support AP mode.
 
 ## Install from a GitHub Release
 
-Each tagged release (`v0.1.0`, …) publishes packages for `x86_64` and `aarch64`.
+Each tagged release publishes packages for `x86_64` and `aarch64`.
+
+The TUI itself is a single binary. Creating a real hotspot still needs system tools (`hostapd`, `dnsmasq`, `iw`, `create_ap`). Those cannot be bundled reliably. Distro packages install them automatically.
+
+### Standalone binary
+
+Download `lanwifi-<version>-x86_64` (or `aarch64`) from the release, then:
+
+```bash
+chmod +x lanwifi-*-x86_64
+sudo ./lanwifi-*-x86_64
+```
+
+You still need the hotspot tools on the machine (`linux-wifi-hotspot` / `hostapd` / `dnsmasq`).
 
 ### Ubuntu / Debian (`.deb`)
 
@@ -26,17 +39,33 @@ sudo apt update
 sudo apt install linux-wifi-hotspot
 ```
 
-### Arch Linux (`.pkg.tar.zst`)
+### Arch Linux / paru
+
+Prebuilt binary (no Rust compile):
+
+```bash
+paru -S lanwifi-bin
+```
+
+Build latest git:
+
+```bash
+paru -S lanwifi-git
+```
+
+Until those names are on the AUR, install from this repo:
+
+```bash
+cd packaging/aur/lanwifi-bin
+makepkg -si
+```
+
+`paru` will pull runtime tools (`hostapd`, `dnsmasq`, `linux-wifi-hotspot`, …) as package dependencies.
+
+From a GitHub Release package:
 
 ```bash
 sudo pacman -U lanwifi-*-x86_64.pkg.tar.zst
-```
-
-Or build from this repo with `makepkg`:
-
-```bash
-cd packaging
-makepkg -si
 ```
 
 ### AppImage (any modern Linux)

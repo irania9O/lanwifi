@@ -1,0 +1,24 @@
+# Maintainer: Seyed Ali Kamali Pargoo <seyedalikamali1381@gmail.com>
+pkgname=lanwifi-bin
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Share a Linux Ethernet or WiFi connection as a hotspot (prebuilt binary)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/irania9O/lanwifi"
+license=('MIT')
+depends=('hostapd' 'dnsmasq' 'iw' 'iproute2' 'iptables' 'networkmanager' 'linux-wifi-hotspot' 'haveged')
+provides=('lanwifi')
+conflicts=('lanwifi' 'lanwifi-git')
+options=('!strip')
+source_x86_64=("lanwifi-$pkgver-x86_64-unknown-linux-gnu.tar.gz::$url/releases/download/v$pkgver/lanwifi-$pkgver-x86_64-unknown-linux-gnu.tar.gz")
+source_aarch64=("lanwifi-$pkgver-aarch64-unknown-linux-gnu.tar.gz::$url/releases/download/v$pkgver/lanwifi-$pkgver-aarch64-unknown-linux-gnu.tar.gz")
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+package() {
+  cd "lanwifi-$pkgver-$CARCH-unknown-linux-gnu"
+  install -Dm755 lanwifi "$pkgdir/usr/bin/lanwifi"
+  install -Dm644 config.example.toml "$pkgdir/usr/share/lanwifi/config.example.toml"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/lanwifi/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lanwifi/LICENSE"
+}

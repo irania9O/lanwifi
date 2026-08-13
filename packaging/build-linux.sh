@@ -37,6 +37,9 @@ DIST="${ROOT}/dist"
 rm -rf "$DIST"
 mkdir -p "$DIST"
 
+cp "$BIN" "$DIST/lanwifi-${VERSION}-${MACHINE}"
+chmod +x "$DIST/lanwifi-${VERSION}-${MACHINE}"
+
 stage="lanwifi-${VERSION}-${TARGET}"
 mkdir -p "$DIST/$stage"
 cp "$BIN" README.md LICENSE config.example.toml run.sh "$DIST/$stage/"

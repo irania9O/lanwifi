@@ -1,0 +1,25 @@
+pkgbase = lanwifi-git
+	pkgdesc = Share a Linux Ethernet or WiFi connection as a hotspot (git)
+	pkgver = 0.1.1.r0.gf95454c
+	pkgrel = 1
+	url = https://github.com/irania9O/lanwifi
+	arch = x86_64
+	arch = aarch64
+	license = MIT
+	makedepends = cargo
+	makedepends = git
+	depends = hostapd
+	depends = dnsmasq
+	depends = iw
+	depends = iproute2
+	depends = iptables
+	depends = networkmanager
+	depends = linux-wifi-hotspot
+	depends = haveged
+	provides = lanwifi
+	conflicts = lanwifi
+	options = !lto
+	source = git+https://github.com/irania9O/lanwifi.git
+	sha256sums = SKIP
+
+pkgname = lanwifi-git

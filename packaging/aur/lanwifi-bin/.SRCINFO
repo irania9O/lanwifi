@@ -1,0 +1,26 @@
+pkgbase = lanwifi-bin
+	pkgdesc = Share a Linux Ethernet or WiFi connection as a hotspot (prebuilt binary)
+	pkgver = 0.1.2
+	pkgrel = 1
+	url = https://github.com/irania9O/lanwifi
+	arch = x86_64
+	arch = aarch64
+	license = MIT
+	depends = hostapd
+	depends = dnsmasq
+	depends = iw
+	depends = iproute2
+	depends = iptables
+	depends = networkmanager
+	depends = linux-wifi-hotspot
+	depends = haveged
+	provides = lanwifi
+	conflicts = lanwifi
+	conflicts = lanwifi-git
+	options = !strip
+	source_x86_64 = lanwifi-0.1.2-x86_64-unknown-linux-gnu.tar.gz::https://github.com/irania9O/lanwifi/releases/download/v0.1.2/lanwifi-0.1.2-x86_64-unknown-linux-gnu.tar.gz
+	sha256sums_x86_64 = SKIP
+	source_aarch64 = lanwifi-0.1.2-aarch64-unknown-linux-gnu.tar.gz::https://github.com/irania9O/lanwifi/releases/download/v0.1.2/lanwifi-0.1.2-aarch64-unknown-linux-gnu.tar.gz
+	sha256sums_aarch64 = SKIP
+
+pkgname = lanwifi-bin

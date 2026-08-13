@@ -1,0 +1,43 @@
+# Maintainer: Seyed Ali Kamali Pargoo <seyedalikamali1381@gmail.com>
+pkgname=lanwifi-git
+pkgver=0.1.2.r0.gf95454c
+pkgrel=1
+pkgdesc="Share a Linux Ethernet or WiFi connection as a hotspot (git)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/irania9O/lanwifi"
+license=('MIT')
+depends=('hostapd' 'dnsmasq' 'iw' 'iproute2' 'iptables' 'networkmanager' 'linux-wifi-hotspot' 'haveged')
+makedepends=('cargo' 'git')
+provides=('lanwifi')
+conflicts=('lanwifi')
+options=('!lto')
+source=("git+https://github.com/irania9O/lanwifi.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd lanwifi
+  git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
+
+prepare() {
+  cd lanwifi
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd lanwifi
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release
+}
+
+package() {
+  cd lanwifi
+  install -Dm755 target/release/lanwifi "$pkgdir/usr/bin/lanwifi"
+  install -Dm644 config.example.toml "$pkgdir/usr/share/lanwifi/config.example.toml"
+  install -Dm644 packaging/lanwifi.desktop "$pkgdir/usr/share/applications/lanwifi.desktop"
+  install -Dm644 packaging/lanwifi.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/lanwifi.svg"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/lanwifi/README.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lanwifi/LICENSE"
+}
