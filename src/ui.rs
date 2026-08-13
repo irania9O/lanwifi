@@ -76,6 +76,15 @@ fn draw_header(frame: &mut Frame, area: Rect, app: &App) {
             format!("ssid {}", app.config.ssid),
             Style::default().fg(if live { LIVE } else { Color::White }),
         ),
+        Span::raw("  "),
+        Span::styled(
+            if app.config.hidden {
+                "hidden"
+            } else {
+                "visible"
+            },
+            Style::default().fg(if app.config.hidden { AMBER } else { MUTED }),
+        ),
     ]);
     let block = Block::default()
         .borders(Borders::ALL)
@@ -165,6 +174,11 @@ fn draw_status(frame: &mut Frame, area: Rect, app: &App) {
         "band",
         format!("{}  ch {}", app.config.band, app.config.channel),
         Color::White,
+    ));
+    lines.push(kv(
+        "hidden",
+        if app.config.hidden { "yes" } else { "no" }.into(),
+        if app.config.hidden { AMBER } else { MUTED },
     ));
     if app.status.running {
         lines.push(kv(
@@ -406,9 +420,9 @@ fn draw_log(frame: &mut Frame, area: Rect, app: &App) {
 
 fn draw_footer(frame: &mut Frame, area: Rect, app: &App) {
     let text = if app.mode == Mode::Edit {
-        " tab field   enter save   esc cancel"
+        " tab field   space toggle hidden   enter save   esc cancel"
     } else {
-        " ↑↓ select   enter/s start   x stop   e edit ssid   m nat/bridge   r refresh   q quit"
+        " ↑↓ select   enter/s start   x stop   e edit   m nat/bridge   r refresh   q quit"
     };
     frame.render_widget(
         Paragraph::new(text)
@@ -419,7 +433,7 @@ fn draw_footer(frame: &mut Frame, area: Rect, app: &App) {
 }
 
 fn draw_edit(frame: &mut Frame, area: Rect, app: &App) {
-    let popup = centered(area, 62, 11);
+    let popup = centered(area, 62, 13);
     frame.render_widget(Clear, popup);
     let ssid_mark = if app.edit_field == EditField::Ssid {
         "▶"
@@ -430,6 +444,17 @@ fn draw_edit(frame: &mut Frame, area: Rect, app: &App) {
         "▶"
     } else {
         " "
+    };
+    let hidden_mark = if app.edit_field == EditField::Hidden {
+        "▶"
+    } else {
+        " "
+    };
+    let hidden_label = if app.edit_hidden { "on" } else { "off" };
+    let hidden_style = if app.edit_hidden {
+        Style::default().fg(AMBER).add_modifier(Modifier::BOLD)
+    } else {
+        Style::default().fg(MUTED)
     };
     let lines = vec![
         Line::from(Span::styled(
@@ -461,9 +486,13 @@ fn draw_edit(frame: &mut Frame, area: Rect, app: &App) {
                 },
             ),
         ]),
+        Line::from(vec![
+            Span::raw(format!("{hidden_mark} hidden   ")),
+            Span::styled(hidden_label, hidden_style),
+        ]),
         Line::from(""),
         Line::from(Span::styled(
-            "enter on password saves to config.toml",
+            "tab cycles fields   space toggles hidden   enter saves",
             Style::default().fg(MUTED),
         )),
     ];

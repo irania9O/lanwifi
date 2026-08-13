@@ -18,6 +18,7 @@ pub enum Mode {
 pub enum EditField {
     Ssid,
     Password,
+    Hidden,
 }
 
 #[derive(Debug, Clone)]
@@ -36,6 +37,7 @@ pub struct App {
     pub edit_field: EditField,
     pub edit_ssid: String,
     pub edit_password: String,
+    pub edit_hidden: bool,
     pub busy: Option<String>,
     pub pending: Option<Pending>,
     pub message: Option<(String, bool)>,
@@ -66,6 +68,7 @@ impl App {
             edit_field: EditField::Ssid,
             edit_ssid: String::new(),
             edit_password: String::new(),
+            edit_hidden: false,
             busy: None,
             pending: None,
             message: None,
@@ -171,24 +174,28 @@ impl App {
     fn on_edit_key(&mut self, key: KeyEvent) {
         match key.code {
             KeyCode::Esc => self.mode = Mode::Main,
-            KeyCode::Tab | KeyCode::Up | KeyCode::Down => {
-                self.edit_field = match self.edit_field {
-                    EditField::Ssid => EditField::Password,
-                    EditField::Password => EditField::Ssid,
-                };
+            KeyCode::Tab | KeyCode::Down => self.edit_field = self.edit_field.next(),
+            KeyCode::BackTab | KeyCode::Up => self.edit_field = self.edit_field.prev(),
+            KeyCode::Enter => self.commit_edit(),
+            KeyCode::Char(' ') if self.edit_field == EditField::Hidden => {
+                self.edit_hidden = !self.edit_hidden;
             }
-            KeyCode::Enter => {
-                if self.edit_field == EditField::Ssid {
-                    self.edit_field = EditField::Password;
-                } else {
-                    self.commit_edit();
-                }
+            KeyCode::Left | KeyCode::Right if self.edit_field == EditField::Hidden => {
+                self.edit_hidden = !self.edit_hidden;
             }
-            KeyCode::Backspace => {
-                let buf = self.edit_buf();
-                buf.pop();
+            KeyCode::Char('y') | KeyCode::Char('Y') if self.edit_field == EditField::Hidden => {
+                self.edit_hidden = true;
             }
-            KeyCode::Char(c) if !key.modifiers.contains(KeyModifiers::CONTROL) => {
+            KeyCode::Char('n') | KeyCode::Char('N') if self.edit_field == EditField::Hidden => {
+                self.edit_hidden = false;
+            }
+            KeyCode::Backspace if self.edit_field != EditField::Hidden => {
+                self.edit_buf().pop();
+            }
+            KeyCode::Char(c)
+                if !key.modifiers.contains(KeyModifiers::CONTROL)
+                    && self.edit_field != EditField::Hidden =>
+            {
                 self.edit_buf().push(c);
             }
             _ => {}
@@ -199,12 +206,14 @@ impl App {
         match self.edit_field {
             EditField::Ssid => &mut self.edit_ssid,
             EditField::Password => &mut self.edit_password,
+            EditField::Hidden => unreachable!("hidden is not a text field"),
         }
     }
 
     fn open_edit(&mut self) {
         self.edit_ssid = self.config.ssid.clone();
         self.edit_password = self.config.password.clone();
+        self.edit_hidden = self.config.hidden;
         self.edit_field = EditField::Ssid;
         self.mode = Mode::Edit;
     }
@@ -212,6 +221,7 @@ impl App {
     fn commit_edit(&mut self) {
         self.config.ssid = self.edit_ssid.trim().to_string();
         self.config.password = self.edit_password.clone();
+        self.config.hidden = self.edit_hidden;
         match save_config(&self.config) {
             Ok(()) => {
                 self.mode = Mode::Main;
@@ -306,6 +316,24 @@ impl App {
         self.tick += 1;
         if self.busy.is_none() {
             self.refresh_light();
+        }
+    }
+}
+
+impl EditField {
+    fn next(self) -> Self {
+        match self {
+            Self::Ssid => Self::Password,
+            Self::Password => Self::Hidden,
+            Self::Hidden => Self::Ssid,
+        }
+    }
+
+    fn prev(self) -> Self {
+        match self {
+            Self::Ssid => Self::Hidden,
+            Self::Password => Self::Ssid,
+            Self::Hidden => Self::Password,
         }
     }
 }
