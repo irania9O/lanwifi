@@ -1,0 +1,8 @@
+/target/
+/run/
+/config.toml
+/tui/
+.venv/
+.write_test
+*.log
+.DS_Store

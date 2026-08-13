@@ -1,0 +1,20 @@
+# hotspot settings
+# copy to config.toml and edit, or let the TUI create one on first run
+
+ssid = "LanHotspot"
+password = "changeme12"
+
+# empty = pick in the TUI
+share_interface = ""
+ap_interface = ""
+
+# nat | bridge
+method = "nat"
+
+# 2.4 or 5
+band = "2.4"
+channel = 6
+
+ieee80211n = true
+hidden = false
+isolate_clients = false
