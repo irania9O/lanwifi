@@ -1,4 +1,5 @@
 /target/
+/dist/
 /run/
 /config.toml
 /tui/

@@ -6,9 +6,49 @@ Pick Ethernet (LAN), the current Wi-Fi client, or a tunnel as the internet sourc
 
 Linux only. The Wi-Fi adapter must support AP mode.
 
-## Install from a release
+## Install from a GitHub Release
 
-Download the archive for your CPU from GitHub Releases, then:
+Each tagged release (`v0.1.0`, …) publishes packages for `x86_64` and `aarch64`.
+
+### Ubuntu / Debian (`.deb`)
+
+```bash
+sudo apt install ./lanwifi_*_amd64.deb
+# or on ARM:
+sudo apt install ./lanwifi_*_arm64.deb
+```
+
+You still need `create_ap` (not in default Ubuntu repos):
+
+```bash
+sudo add-apt-repository ppa:lakinduakash/lwh
+sudo apt update
+sudo apt install linux-wifi-hotspot
+```
+
+### Arch Linux (`.pkg.tar.zst`)
+
+```bash
+sudo pacman -U lanwifi-*-x86_64.pkg.tar.zst
+```
+
+Or build from this repo with `makepkg`:
+
+```bash
+cd packaging
+makepkg -si
+```
+
+### AppImage (any modern Linux)
+
+```bash
+chmod +x lanwifi-*-x86_64.AppImage
+sudo ./lanwifi-*-x86_64.AppImage
+```
+
+Runtime tools (`hostapd`, `dnsmasq`, `iw`, `create_ap`, …) must still be installed on the host.
+
+### Tarball
 
 ```bash
 tar -xzf lanwifi-*-unknown-linux-gnu.tar.gz
@@ -16,14 +56,22 @@ cd lanwifi-*
 sudo ./lanwifi
 ```
 
-Or from this repo:
+### Fedora / RHEL (`.rpm`)
+
+```bash
+sudo rpm -i lanwifi-*.x86_64.rpm
+```
+
+Install `hostapd`, `dnsmasq`, `iw`, and a `create_ap` equivalent yourself.
+
+## Run from this repo
 
 ```bash
 cargo build --release
 ./run.sh
 ```
 
-`run.sh` rebuilds if needed and re-runs with `sudo`.
+`run.sh` rebuilds if needed and re-runs with `sudo`. Packaged installs store config in `~/.config/lanwifi/config.toml`.
 
 ## Keys
 
@@ -36,8 +84,6 @@ cargo build --release
 | `m` | Toggle `nat` / `bridge` |
 | `r` | Refresh |
 | `q` | Quit |
-
-Config is stored in `config.toml` next to the binary (see `config.example.toml`). Runtime logs and pid files go under `run/`.
 
 ## Dependencies
 
@@ -86,16 +132,30 @@ cargo build --release
 
 The binary is `target/release/lanwifi`.
 
+To build local packages (needs `curl` plus network for `nfpm` / `appimagetool`):
+
+```bash
+cargo build --release
+./packaging/build-linux.sh
+ls dist/
+```
+
 ## Releases
 
-Push a version tag to publish binaries with GitHub Actions:
+Push a version tag to publish packages with GitHub Actions:
 
 ```bash
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-That builds `x86_64` and `aarch64` Linux archives and attaches them to the GitHub Release.
+Assets attached to the release:
+
+- `.deb` — Ubuntu / Debian
+- `.pkg.tar.zst` — Arch Linux
+- `.rpm` — Fedora / RHEL
+- `.AppImage` — generic Linux
+- `.tar.gz` — portable binary
 
 ## License
 

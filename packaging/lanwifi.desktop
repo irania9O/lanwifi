@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=lanwifi
+Comment=Share a Linux Ethernet or WiFi connection as a hotspot
+Exec=lanwifi
+Icon=lanwifi
+Terminal=true
+Type=Application
+Categories=Network;System;
+Keywords=wifi;hotspot;ap;tui;

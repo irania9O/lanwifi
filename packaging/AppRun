@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+HERE="$(readlink -f "$0")"
+export APPDIR="${APPDIR:-${HERE%/*}}"
+export PATH="$APPDIR/usr/bin:${PATH:-/usr/bin}"
+exec "$APPDIR/usr/bin/lanwifi" "$@"

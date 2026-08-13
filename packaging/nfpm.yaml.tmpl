@@ -1,0 +1,61 @@
+name: lanwifi
+arch: ${NFPM_ARCH}
+platform: linux
+version: ${VERSION}
+release: "1"
+section: net
+priority: optional
+maintainer: "Seyed Ali Kamali Pargoo <seyedalikamali1381@gmail.com>"
+description: |
+  Share a Linux Ethernet or WiFi connection as a hotspot.
+license: MIT
+contents:
+  - src: ./target/release/lanwifi
+    dst: /usr/bin/lanwifi
+    file_info:
+      mode: 0755
+  - src: ./config.example.toml
+    dst: /usr/share/lanwifi/config.example.toml
+    file_info:
+      mode: 0644
+  - src: ./README.md
+    dst: /usr/share/doc/lanwifi/README.md
+    file_info:
+      mode: 0644
+  - src: ./LICENSE
+    dst: /usr/share/doc/lanwifi/LICENSE
+    file_info:
+      mode: 0644
+  - src: ./packaging/lanwifi.desktop
+    dst: /usr/share/applications/lanwifi.desktop
+    file_info:
+      mode: 0644
+overrides:
+  deb:
+    depends:
+      - hostapd
+      - dnsmasq
+      - iw
+      - iproute2
+      - iptables
+      - network-manager
+    recommends:
+      - haveged
+  rpm:
+    depends:
+      - hostapd
+      - dnsmasq
+      - iw
+      - iproute
+      - iptables
+      - NetworkManager
+  archlinux:
+    depends:
+      - hostapd
+      - dnsmasq
+      - iw
+      - iproute2
+      - iptables
+      - networkmanager
+      - linux-wifi-hotspot
+      - haveged

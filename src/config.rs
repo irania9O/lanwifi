@@ -2,7 +2,7 @@ use anyhow::{bail, Result};
 use serde::Deserialize;
 use std::fs;
 
-use crate::paths::config_path;
+use crate::paths::{config_path, example_config_path};
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Config {
@@ -95,6 +95,14 @@ impl Config {
 pub fn load_config() -> Result<Config> {
     let path = config_path();
     if !path.exists() {
+        if let Some(example) = example_config_path() {
+            if let Ok(text) = fs::read_to_string(&example) {
+                if let Ok(cfg) = toml::from_str::<Config>(&text) {
+                    save_config(&cfg)?;
+                    return Ok(cfg);
+                }
+            }
+        }
         let cfg = Config::default();
         save_config(&cfg)?;
         return Ok(cfg);
@@ -107,6 +115,10 @@ pub fn load_config() -> Result<Config> {
 
 pub fn save_config(cfg: &Config) -> Result<()> {
     cfg.validate()?;
+    let path = config_path();
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
     let text = format!(
         "\
 # hotspot settings — stays in this folder
@@ -140,7 +152,7 @@ isolate_clients = {isolate}
         hidden = bool_toml(cfg.hidden),
         isolate = bool_toml(cfg.isolate_clients),
     );
-    fs::write(config_path(), text)?;
+    fs::write(path, text)?;
     Ok(())
 }
 
