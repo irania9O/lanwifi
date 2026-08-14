@@ -1,6 +1,6 @@
 [package]
 name = "lanwifi"
-version = "0.1.2"
+version = "0.1.3"
 edition = "2021"
 description = "Share a Linux Ethernet or WiFi connection as a hotspot"
 license = "MIT"
