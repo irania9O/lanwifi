@@ -28,8 +28,13 @@ case "$MACHINE" in
 esac
 
 BIN="${ROOT}/target/release/lanwifi"
+GUI="${ROOT}/target/release/lanwifi-gui"
 if [[ ! -x "$BIN" ]]; then
   echo "missing $BIN — run cargo build --release first" >&2
+  exit 1
+fi
+if [[ ! -x "$GUI" ]]; then
+  echo "missing $GUI — run cargo build --release first" >&2
   exit 1
 fi
 
@@ -39,10 +44,12 @@ mkdir -p "$DIST"
 
 cp "$BIN" "$DIST/lanwifi-${VERSION}-${MACHINE}"
 chmod +x "$DIST/lanwifi-${VERSION}-${MACHINE}"
+cp "$GUI" "$DIST/lanwifi-gui-${VERSION}-${MACHINE}"
+chmod +x "$DIST/lanwifi-gui-${VERSION}-${MACHINE}"
 
 stage="lanwifi-${VERSION}-${TARGET}"
 mkdir -p "$DIST/$stage"
-cp "$BIN" README.md LICENSE config.example.toml run.sh "$DIST/$stage/"
+cp "$BIN" "$GUI" README.md LICENSE config.example.toml run.sh "$DIST/$stage/"
 tar -C "$DIST" -czf "$DIST/${stage}.tar.gz" "$stage"
 rm -rf "$DIST/$stage"
 
@@ -69,8 +76,9 @@ rm -rf "$appdir"
 mkdir -p "$appdir/usr/bin" "$appdir/usr/share/applications" \
   "$appdir/usr/share/icons/hicolor/scalable/apps" "$appdir/usr/share/lanwifi"
 cp "$BIN" "$appdir/usr/bin/lanwifi"
+cp "$GUI" "$appdir/usr/bin/lanwifi-gui"
 cp "$ROOT/packaging/AppRun" "$appdir/AppRun"
-chmod +x "$appdir/AppRun" "$appdir/usr/bin/lanwifi"
+chmod +x "$appdir/AppRun" "$appdir/usr/bin/lanwifi" "$appdir/usr/bin/lanwifi-gui"
 cp "$ROOT/packaging/lanwifi.desktop" "$appdir/lanwifi.desktop"
 cp "$ROOT/packaging/lanwifi.desktop" "$appdir/usr/share/applications/lanwifi.desktop"
 cp "$ROOT/packaging/lanwifi.svg" "$appdir/lanwifi.svg"

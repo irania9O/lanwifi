@@ -1,6 +1,6 @@
 # lanwifi
 
-Linux TUI that turns a chosen network link into a Wi-Fi hotspot.
+Linux TUI and GTK GUI that turn a chosen network link into a Wi-Fi hotspot.
 
 Pick Ethernet (LAN), the current Wi-Fi client, or a tunnel as the internet source. The Wi-Fi radio only broadcasts the SSID. Live interface and per-client usage are shown in the UI.
 
@@ -10,7 +10,7 @@ Linux only. The Wi-Fi adapter must support AP mode.
 
 Each tagged release publishes packages for `x86_64` and `aarch64`.
 
-The TUI itself is a single binary. Creating a real hotspot still needs system tools (`hostapd`, `dnsmasq`, `iw`, `create_ap`). Those cannot be bundled reliably. Distro packages install them automatically.
+The TUI is `lanwifi`. The GTK GUI is `lanwifi-gui`. Creating a real hotspot still needs system tools (`hostapd`, `dnsmasq`, `iw`, `create_ap`). Those cannot be bundled reliably. Distro packages install them automatically.
 
 ### Standalone binary
 
@@ -98,9 +98,18 @@ Install `hostapd`, `dnsmasq`, `iw`, and a `create_ap` equivalent yourself.
 ```bash
 cargo build --release
 ./run.sh
+./run.sh --gui
 ```
 
-`run.sh` rebuilds if needed and re-runs with `sudo`. Packaged installs store config in `~/.config/lanwifi/config.toml`.
+`run.sh` rebuilds if needed and re-runs with `sudo`. The GUI asks for a password through `pkexec` when installed as a package. Packaged installs store config in `~/.config/lanwifi/config.toml`.
+
+## GUI
+
+`lanwifi-gui` is a `libadwaita` window with the same actions as the TUI: pick a source link, edit SSID / password / hidden / NAT-bridge, start and stop, and watch clients plus traffic.
+
+```bash
+lanwifi-gui
+```
 
 ## Keys
 
@@ -130,14 +139,14 @@ The binary needs these tools at runtime:
 ### Arch Linux
 
 ```bash
-sudo pacman -S --needed hostapd dnsmasq iw iproute2 iptables-nft networkmanager haveged linux-wifi-hotspot
+sudo pacman -S --needed hostapd dnsmasq iw iproute2 iptables-nft networkmanager haveged linux-wifi-hotspot gtk4 libadwaita polkit
 ```
 
 ### Ubuntu
 
 ```bash
 sudo apt update
-sudo apt install hostapd dnsmasq iw iproute2 iptables network-manager haveged
+sudo apt install hostapd dnsmasq iw iproute2 iptables network-manager haveged libgtk-4-1 libadwaita-1-0 pkexec
 sudo add-apt-repository ppa:lakinduakash/lwh
 sudo apt update
 sudo apt install linux-wifi-hotspot
@@ -159,7 +168,13 @@ Needs a recent Rust toolchain (`rustc` 1.74+).
 cargo build --release
 ```
 
-The binary is `target/release/lanwifi`.
+The binaries are `target/release/lanwifi` and `target/release/lanwifi-gui`.
+
+GUI build needs `gtk4` and `libadwaita` development packages. TUI only:
+
+```bash
+cargo build --release --no-default-features --bin lanwifi
+```
 
 To build local packages (needs `curl` plus network for `nfpm` / `appimagetool`):
 

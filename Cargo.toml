@@ -5,11 +5,24 @@ edition = "2021"
 description = "Share a Linux Ethernet or WiFi connection as a hotspot"
 license = "MIT"
 readme = "README.md"
-keywords = ["wifi", "hotspot", "tui", "linux"]
+keywords = ["wifi", "hotspot", "tui", "gui", "linux"]
+
+[lib]
+name = "lanwifi"
+path = "src/lib.rs"
 
 [[bin]]
 name = "lanwifi"
 path = "src/main.rs"
+
+[[bin]]
+name = "lanwifi-gui"
+path = "src/gui/main.rs"
+required-features = ["gui"]
+
+[features]
+default = ["gui"]
+gui = ["dep:adw", "dep:gtk4"]
 
 [dependencies]
 anyhow = "1"
@@ -18,6 +31,8 @@ ratatui = "0.29"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "0.8"
+gtk4 = { version = "0.9", optional = true }
+adw = { package = "libadwaita", version = "0.7", features = ["v1_4"], optional = true }
 
 [profile.release]
 lto = true

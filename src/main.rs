@@ -1,11 +1,5 @@
 mod app;
-mod clients;
-mod config;
-mod hotspot;
-mod net;
-mod paths;
 mod ui;
-mod usage;
 
 use std::io::{self, stdout};
 use std::process::{self, Command};
@@ -20,6 +14,7 @@ use crossterm::execute;
 use crossterm::terminal::{
     disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen,
 };
+use lanwifi::hotspot;
 use ratatui::backend::CrosstermBackend;
 use ratatui::Terminal;
 

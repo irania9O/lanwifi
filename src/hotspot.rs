@@ -226,6 +226,7 @@ pub fn start(cfg: &Config, share_name: &str) -> Result<HotspotState> {
     cmd.extend(arg_refs);
     let output = run_cmd(&cmd)?;
     if !output.status.success() {
+        restore_wifi_to_nm(&ap.name);
         let detail = String::from_utf8_lossy(&output.stderr);
         let stdout = String::from_utf8_lossy(&output.stdout);
         let msg = if detail.trim().is_empty() {
@@ -241,9 +242,11 @@ pub fn start(cfg: &Config, share_name: &str) -> Result<HotspotState> {
     }
 
     let Some(pid) = wait_for_pid(Duration::from_secs(12)) else {
+        restore_wifi_to_nm(&ap.name);
         bail!("{}", start_failure("create_ap did not write a pid"));
     };
     if !wait_for_ap(&ap.name, Duration::from_secs(25)) {
+        restore_wifi_to_nm(&ap.name);
         bail!(
             "{}",
             start_failure("radio did not enter AP mode; SSID is not broadcasting")
@@ -271,9 +274,22 @@ pub fn start(cfg: &Config, share_name: &str) -> Result<HotspotState> {
     Ok(current_status())
 }
 
+fn restore_wifi_to_nm(name: &str) {
+    let _ = Command::new("iw")
+        .args(["dev", name, "set", "type", "managed"])
+        .output();
+    if let Ok(bin) = create_ap_bin() {
+        let _ = Command::new(&bin).arg("--fix-unmanaged").output();
+    }
+    let _ = Command::new("nmcli")
+        .args(["device", "set", name, "managed", "yes"])
+        .output();
+}
+
 pub fn stop() -> Result<()> {
     let bin = create_ap_bin()?;
     let saved = load_state_file();
+    let ap_name = saved.ap.clone();
     let pid = pid_from_file();
     let mut targets = Vec::new();
     if let Some(pid) = pid {
@@ -284,16 +300,13 @@ pub fn stop() -> Result<()> {
     }
     if targets.is_empty() {
         let running = list_running();
-        if running.is_empty() {
-            return Ok(());
-        }
         if let Some(first) = running.split_whitespace().next() {
             targets.push(first.to_string());
         }
     }
 
     let mut last_err = String::new();
-    let mut ok = false;
+    let mut ok = targets.is_empty();
     for target in &targets {
         let output = Command::new(&bin).args(["--stop", target]).output()?;
         if output.status.success() {
@@ -304,6 +317,11 @@ pub fn stop() -> Result<()> {
         if last_err.is_empty() {
             last_err = String::from_utf8_lossy(&output.stdout).trim().to_string();
         }
+    }
+    if let Some(name) = ap_name.as_deref().filter(|n| !n.is_empty()) {
+        restore_wifi_to_nm(name);
+    } else if let Ok(ap) = pick_ap("") {
+        restore_wifi_to_nm(&ap.name);
     }
     if !ok && !last_err.is_empty() {
         bail!(last_err);

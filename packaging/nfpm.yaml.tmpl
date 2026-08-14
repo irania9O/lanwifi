@@ -14,6 +14,10 @@ contents:
     dst: /usr/bin/lanwifi
     file_info:
       mode: 0755
+  - src: ./target/release/lanwifi-gui
+    dst: /usr/bin/lanwifi-gui
+    file_info:
+      mode: 0755
   - src: ./config.example.toml
     dst: /usr/share/lanwifi/config.example.toml
     file_info:
@@ -30,6 +34,14 @@ contents:
     dst: /usr/share/applications/lanwifi.desktop
     file_info:
       mode: 0644
+  - src: ./packaging/org.lanwifi.policy
+    dst: /usr/share/polkit-1/actions/org.lanwifi.policy
+    file_info:
+      mode: 0644
+  - src: ./packaging/lanwifi.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/lanwifi.svg
+    file_info:
+      mode: 0644
 overrides:
   deb:
     depends:
@@ -39,6 +51,9 @@ overrides:
       - iproute2
       - iptables
       - network-manager
+      - libgtk-4-1
+      - libadwaita-1-0
+      - pkexec
     recommends:
       - haveged
   rpm:
@@ -49,6 +64,9 @@ overrides:
       - iproute
       - iptables
       - NetworkManager
+      - gtk4
+      - libadwaita
+      - polkit
   archlinux:
     depends:
       - hostapd
@@ -59,3 +77,6 @@ overrides:
       - networkmanager
       - linux-wifi-hotspot
       - haveged
+      - gtk4
+      - libadwaita
+      - polkit

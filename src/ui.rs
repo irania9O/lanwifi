@@ -7,8 +7,8 @@ use ratatui::widgets::{
 use ratatui::Frame;
 
 use crate::app::{App, EditField, Mode};
-use crate::clients::fmt_connected;
-use crate::usage::{fmt_bps, fmt_bytes};
+use lanwifi::clients::fmt_connected;
+use lanwifi::usage::{fmt_bps, fmt_bytes};
 
 const TEAL: Color = Color::Rgb(64, 210, 180);
 const AMBER: Color = Color::Rgb(255, 176, 72);

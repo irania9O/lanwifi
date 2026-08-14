@@ -6,8 +6,8 @@ pkgdesc="Share a Linux Ethernet or WiFi connection as a hotspot (git)"
 arch=('x86_64' 'aarch64')
 url="https://github.com/irania9O/lanwifi"
 license=('MIT')
-depends=('hostapd' 'dnsmasq' 'iw' 'iproute2' 'iptables' 'networkmanager' 'linux-wifi-hotspot' 'haveged')
-makedepends=('cargo' 'git')
+depends=('hostapd' 'dnsmasq' 'iw' 'iproute2' 'iptables' 'networkmanager' 'linux-wifi-hotspot' 'haveged' 'gtk4' 'libadwaita' 'polkit')
+makedepends=('cargo' 'git' 'pkgconf')
 provides=('lanwifi')
 conflicts=('lanwifi')
 options=('!lto')
@@ -35,9 +35,11 @@ build() {
 package() {
   cd lanwifi
   install -Dm755 target/release/lanwifi "$pkgdir/usr/bin/lanwifi"
+  install -Dm755 target/release/lanwifi-gui "$pkgdir/usr/bin/lanwifi-gui"
   install -Dm644 config.example.toml "$pkgdir/usr/share/lanwifi/config.example.toml"
   install -Dm644 packaging/lanwifi.desktop "$pkgdir/usr/share/applications/lanwifi.desktop"
   install -Dm644 packaging/lanwifi.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/lanwifi.svg"
+  install -Dm644 packaging/org.lanwifi.policy "$pkgdir/usr/share/polkit-1/actions/org.lanwifi.policy"
   install -Dm644 README.md "$pkgdir/usr/share/doc/lanwifi/README.md"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/lanwifi/LICENSE"
 }

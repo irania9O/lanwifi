@@ -4,4 +4,7 @@ set -eu
 HERE="$(readlink -f "$0")"
 export APPDIR="${APPDIR:-${HERE%/*}}"
 export PATH="$APPDIR/usr/bin:${PATH:-/usr/bin}"
+if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && [ -x "$APPDIR/usr/bin/lanwifi-gui" ]; then
+  exec "$APPDIR/usr/bin/lanwifi-gui" "$@"
+fi
 exec "$APPDIR/usr/bin/lanwifi" "$@"

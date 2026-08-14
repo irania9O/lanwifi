@@ -2,11 +2,12 @@ use anyhow::Result;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::widgets::ListState;
 
-use crate::clients::ClientTracker;
-use crate::config::{load_config, save_config, Config};
-use crate::hotspot::{self, HotspotState};
-use crate::net::{pick_ap, share_candidates, Iface};
-use crate::usage::UsageTracker;
+use lanwifi::clients::ClientTracker;
+use lanwifi::config::{load_config, save_config, Config};
+use lanwifi::hotspot::{self, HotspotState};
+use lanwifi::monitor;
+use lanwifi::net::{share_candidates, Iface};
+use lanwifi::usage::UsageTracker;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
@@ -106,38 +107,15 @@ impl App {
     }
 
     pub fn poll_usage(&mut self) {
-        let mut targets = Vec::new();
-        if self.status.running {
-            if let Some(share) = &self.status.share {
-                let role = match self.status.share_kind.as_deref() {
-                    Some("wifi") => "WiFi",
-                    Some("tun") => "TUN",
-                    _ => "LAN",
-                };
-                targets.push((share.clone(), role.into()));
-            }
-            if let Some(ap) = &self.status.ap {
-                if targets.iter().all(|(name, _)| name != ap) {
-                    targets.push((ap.clone(), "AP".into()));
-                }
-            }
-        } else {
-            if let Some(sel) = self.selected_iface() {
-                targets.push((sel.name.clone(), sel.label().to_string()));
-            }
-            if let Ok(ap) = pick_ap(&self.config.ap_interface) {
-                if targets.iter().all(|(name, _)| name != &ap.name) {
-                    targets.push((ap.name, "AP".into()));
-                }
-            }
-        }
-        self.usage.poll(&targets);
-        if self.status.running {
-            self.clients
-                .poll(self.status.ap.as_deref(), self.status.pid);
-        } else {
-            self.clients.reset();
-        }
+        let selected = self.selected_iface().cloned();
+        let preferred_ap = self.config.ap_interface.clone();
+        monitor::poll_session(
+            &mut self.usage,
+            &mut self.clients,
+            &self.status,
+            selected.as_ref(),
+            &preferred_ap,
+        );
     }
 
     pub fn on_key(&mut self, key: KeyEvent) {

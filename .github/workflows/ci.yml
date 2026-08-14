@@ -20,6 +20,11 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      - name: Install GUI libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libadwaita-1-dev pkg-config libglib2.0-dev
+
       - name: Format
         run: cargo fmt --all -- --check
 
